@@ -4,487 +4,323 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QUIZ GRID</title>
+<title>15 Questions | Image Quiz</title>
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f8f8f6;
+  color:#222;
+  font-family:"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;
 }
-body {
-  margin: 0;
-  background: #f7f7f5;
-  color: #222;
-  font-family: Arial, "Noto Sans JP", sans-serif;
+header{
+  padding:35px 20px 25px;
+  text-align:center;
 }
-header {
-  padding: 24px 7%;
-  background: white;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+header small{
+  letter-spacing:4px;
+  color:#999;
+  font-size:10px;
 }
-.logo {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 3px;
+h1{
+  font-size:30px;
+  font-weight:500;
+  letter-spacing:3px;
+  margin:10px 0;
 }
-header button {
-  border: 1px solid #ddd;
-  background: white;
-  padding: 10px 18px;
-  border-radius: 7px;
-  cursor: pointer;
+header p{font-size:12px;color:#999}
+.container{max-width:850px;margin:auto;padding:10px 20px 60px}
+.stats{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  font-size:12px;
+  color:#777;
 }
-main {
-  max-width: 1100px;
-  margin: 55px auto;
-  padding: 0 22px;
+.stats strong{color:#222;font-size:18px}
+.progress{
+  height:3px;background:#e8e8e5;margin-bottom:25px;
 }
-.heading {
-  margin-bottom: 35px;
+.progress-bar{height:100%;width:0;background:#222;transition:.3s}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
 }
-.heading small {
-  color: #999;
-  letter-spacing: 3px;
+.card{
+  background:white;
+  border:1px solid #ededeb;
+  border-radius:8px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:.2s;
 }
-h1 {
-  font-size: 36px;
-  margin: 12px 0;
+.card:hover{transform:translateY(-3px);box-shadow:0 7px 20px #0000000b}
+.photo{
+  width:100%;
+  aspect-ratio:1/1;
+  background:#f0f0ed;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  color:#bbb;
+  font-size:12px;
 }
-.description {
-  color: #888;
-  font-size: 14px;
+.photo img{width:100%;height:100%;object-fit:cover}
+.answer{
+  min-height:47px;
+  padding:12px 5px;
+  text-align:center;
+  font-size:13px;
+  color:#aaa;
+  border-top:1px solid #f2f2f0;
 }
-.stats {
-  display: flex;
-  gap: 30px;
-  margin: 30px 0;
-  padding: 20px;
-  background: white;
-  border: 1px solid #eee;
-  border-radius: 12px;
+.card.open .answer{color:#222;font-weight:600}
+.card.open{border-color:#222}
+.number{
+  font-size:10px;
+  color:#bbb;
+  padding:9px 10px 0;
 }
-.stat span {
-  display: block;
-  color: #999;
-  font-size: 11px;
-  margin-bottom: 7px;
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:30px;
 }
-.stat strong {
-  font-size: 24px;
+button{
+  border:1px solid #222;
+  background:#222;
+  color:white;
+  padding:12px 22px;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:12px;
 }
-.progress {
-  height: 4px;
-  background: #eee;
-  margin-top: 12px;
-  border-radius: 10px;
-  overflow: hidden;
+button.secondary{background:white;color:#222}
+button:hover{opacity:.75}
+footer{text-align:center;color:#bbb;font-size:10px;margin-top:35px;letter-spacing:2px}
+
+/* 編集画面 */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
 }
-.progress div {
-  height: 100%;
-  background: #222;
-  width: 0%;
-  transition: .3s;
+.modal.show{display:flex}
+.panel{
+  width:100%;
+  max-width:420px;
+  background:white;
+  border-radius:8px;
+  padding:25px;
+  max-height:90vh;
+  overflow:auto;
 }
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 35px 0 18px;
+.panel h2{font-size:18px;font-weight:500;margin:0 0 20px}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:11px;color:#888;margin-bottom:7px}
+input[type=text],input[type=file]{
+  width:100%;padding:12px;border:1px solid #ddd;
+  border-radius:4px;background:white;font-size:13px;
 }
-.toolbar h2 {
-  font-size: 17px;
-}
-.toolbar button, .primary {
-  background: #222;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  padding: 11px 17px;
-  cursor: pointer;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 15px;
-}
-.card {
-  background: white;
-  border: 1px solid #eee;
-  border-radius: 10px;
-  padding: 8px;
-  cursor: pointer;
-  transition: .2s;
-  min-width: 0;
-}
-.card:hover {
-  transform: translateY(-3px);
-  border-color: #aaa;
-}
-.picture {
-  width: 100%;
-  aspect-ratio: 1;
-  background: #f0f0ed;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: #bbb;
-  font-size: 12px;
-}
-.picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.name {
-  text-align: center;
-  padding: 10px 2px 5px;
-  font-size: 12px;
-  font-weight: 600;
-  min-height: 30px;
-  overflow-wrap: anywhere;
-}
-.card:not(.revealed) .name {
-  color: #bbb;
-}
-.card.revealed {
-  border-color: #222;
-}
-.card.revealed .name {
-  color: #222;
-}
-.number {
-  color: #aaa;
-  font-size: 10px;
-  text-align: center;
-  margin-top: 3px;
-}
-footer {
-  text-align: center;
-  padding: 50px 10px;
-  color: #aaa;
-  font-size: 11px;
-}
-.modal {
-  position: fixed;
-  inset: 0;
-  background: #0008;
-  display: none;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  z-index: 10;
-}
-.modal.show {
-  display: flex;
-}
-.modal-content {
-  background: white;
-  width: 100%;
-  max-width: 430px;
-  padding: 25px;
-  border-radius: 14px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-.modal-content h2 {
-  margin-top: 0;
-}
-.modal-content label {
-  display: block;
-  margin-top: 15px;
-  font-size: 12px;
-  color: #777;
-}
-.modal-content input {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  margin-top: 7px;
-}
-.modal-buttons {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-}
-.modal-buttons button {
-  flex: 1;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.cancel {
-  background: #eee;
-}
-@media(max-width:600px) {
-  header {
-    padding: 18px;
-  }
-  main {
-    margin: 35px auto;
-    padding: 0 12px;
-  }
-  h1 {
-    font-size: 29px;
-  }
-  .grid {
-    grid-template-columns: repeat(5, minmax(0,1fr));
-    gap: 5px;
-  }
-  .card {
-    padding: 3px;
-    border-radius: 6px;
-  }
-  .name {
-    font-size: 10px;
-    padding: 7px 1px;
-  }
-  .stats {
-    gap: 18px;
-    padding: 14px;
-  }
-  .stat strong {
-    font-size: 20px;
-  }
-  .toolbar {
-    gap: 8px;
-  }
-  .toolbar button {
-    font-size: 11px;
-    padding: 9px;
-  }
+.panel-buttons{display:flex;gap:8px;margin-top:20px}
+.panel-buttons button{flex:1}
+@media(max-width:500px){
+  .container{padding:10px 12px 40px}
+  .grid{gap:8px}
+  .answer{font-size:11px;min-height:42px;padding:10px 2px}
+  .number{padding:7px 7px 0}
+  h1{font-size:25px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">QUIZ GRID.</div>
-  <button onclick="openEditor()">⚙ 編集</button>
+  <small>IMAGE QUIZ</small>
+  <h1>15 QUESTIONS</h1>
+  <p>画像をタップして答えを確認しよう。</p>
 </header>
 
-<main>
-  <div class="heading">
-    <small>VISUAL QUIZ / 001</small>
-    <h1>画像クイズ</h1>
-    <p class="description">
-      画像を見て答えを考えよう。タップすると正解が表示されます。
-    </p>
-  </div>
-
+<main class="container">
   <div class="stats">
-    <div class="stat">
-      <span>回答済み</span>
-      <strong id="answered">0</strong>
-    </div>
-    <div class="stat">
-      <span>問題数</span>
-      <strong>25</strong>
-    </div>
-    <div class="stat">
-      <span>残り</span>
-      <strong id="remaining">25</strong>
-    </div>
+    <span>ANSWERED <strong id="count">0</strong> / 15</span>
+    <span id="remaining">残り 15 問</span>
   </div>
-
-  <div class="progress">
-    <div id="progress"></div>
-  </div>
-
-  <div class="toolbar">
-    <h2>QUESTION LIST</h2>
-    <button onclick="resetQuiz()">↻ リセット</button>
-  </div>
+  <div class="progress"><div class="progress-bar" id="progress"></div></div>
 
   <div class="grid" id="grid"></div>
+
+  <div class="controls">
+    <button onclick="openEditor()">問題を編集</button>
+    <button class="secondary" onclick="resetQuiz()">リセット</button>
+  </div>
+  <footer>15 QUESTIONS · QUIZ</footer>
 </main>
 
-<footer>QUIZ GRID © 2026</footer>
-
 <div class="modal" id="modal">
-  <div class="modal-content">
-    <h2 id="modalTitle">問題を編集</h2>
-
-    <label>答え・名前</label>
-    <input id="answerInput" placeholder="例：東京タワー">
-
-    <label>画像を選択</label>
-    <input type="file" id="imageInput" accept="image/*">
-
-    <div class="modal-buttons">
-      <button class="cancel" onclick="closeModal()">キャンセル</button>
-      <button class="primary" onclick="saveItem()">保存する</button>
+  <div class="panel">
+    <h2 id="editTitle">問題を編集</h2>
+    <div class="field">
+      <label>問題番号</label>
+      <select id="editNumber" onchange="loadEditor()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:4px"></select>
+    </div>
+    <div class="field">
+      <label>画像を選択</label>
+      <input type="file" id="editImage" accept="image/*">
+    </div>
+    <div class="field">
+      <label>答え・名前</label>
+      <input type="text" id="editAnswer" placeholder="答えを入力">
+    </div>
+    <div class="panel-buttons">
+      <button onclick="saveEditor()">保存する</button>
+      <button class="secondary" onclick="closeEditor()">閉じる</button>
     </div>
   </div>
 </div>
 
 <script>
-const KEY = "quiz-grid-data-v1";
+const TOTAL = 15;
+const STORAGE = "quiz-grid-data-v2";
 
-function defaultItems() {
-  return Array.from({length:25}, (_,i) => ({
-    answer: "",
-    image: "",
-    revealed: false
+let questions = JSON.parse(localStorage.getItem(STORAGE) || "null");
+
+if (!questions || questions.length !== TOTAL) {
+  questions = Array.from({length:TOTAL},(_,i)=>({
+    answer:"問題 "+(i+1),
+    image:"",
+    revealed:false
   }));
 }
 
-let items = defaultItems();
-let editing = 0;
+const grid = document.getElementById("grid");
 
-function load() {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if(saved) {
-      const data = JSON.parse(saved);
-      if(Array.isArray(data) && data.length === 25) {
-        items = data;
-      }
-    }
-  } catch(e) {
-    console.error(e);
-  }
+function saveData(){
+  localStorage.setItem(STORAGE,JSON.stringify(questions));
 }
 
-function persist() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items));
-  } catch(e) {
-    alert("保存容量を超えました。画像を小さくして再度お試しください。");
-  }
-}
-
-function render() {
-  const grid = document.getElementById("grid");
+function render(){
   grid.innerHTML = "";
 
-  items.forEach((item,i) => {
-    const card = document.createElement("div");
-    card.className = "card" + (item.revealed ? " revealed" : "");
+  questions.forEach((q,i)=>{
+    const card=document.createElement("div");
+    card.className="card"+(q.revealed?" open":"");
 
-    const picture = document.createElement("div");
-    picture.className = "picture";
+    const number=document.createElement("div");
+    number.className="number";
+    number.textContent="QUESTION "+String(i+1).padStart(2,"0");
 
-    if(item.image) {
-      const img = document.createElement("img");
-      img.src = item.image;
-      img.alt = "問題 " + (i+1);
-      picture.appendChild(img);
-    } else {
-      picture.textContent = "IMAGE";
+    const photo=document.createElement("div");
+    photo.className="photo";
+
+    if(q.image){
+      const img=document.createElement("img");
+      img.src=q.image;
+      photo.appendChild(img);
+    }else{
+      photo.textContent="NO IMAGE";
     }
 
-    const name = document.createElement("div");
-    name.className = "name";
-    name.textContent = item.revealed
-      ? (item.answer || "答え未設定")
-      : "タップして回答";
+    const answer=document.createElement("div");
+    answer.className="answer";
+    answer.textContent=q.revealed?q.answer:"タップして答えを見る";
 
-    const number = document.createElement("div");
-    number.className = "number";
-    number.textContent = String(i+1).padStart(2,"0");
+    card.append(number,photo,answer);
 
-    card.append(picture,name,number);
-
-    card.addEventListener("click", () => {
-      if(item.revealed) {
-        editing = i;
-        openEditor();
-      } else {
-        item.revealed = true;
-        persist();
-        render();
-      }
+    card.addEventListener("click",()=>{
+      q.revealed=!q.revealed;
+      saveData();
+      render();
     });
 
     grid.appendChild(card);
   });
 
-  const count = items.filter(x => x.revealed).length;
-  document.getElementById("answered").textContent = count;
-  document.getElementById("remaining").textContent = 25-count;
-  document.getElementById("progress").style.width =
-    (count/25*100) + "%";
+  const count=questions.filter(q=>q.revealed).length;
+  document.getElementById("count").textContent=count;
+  document.getElementById("remaining").textContent="残り "+(TOTAL-count)+" 問";
+  document.getElementById("progress").style.width=(count/TOTAL*100)+"%";
 }
 
-function openEditor() {
-  const selected = items[editing];
-  document.getElementById("modalTitle").textContent =
-    "問題 " + (editing+1) + " を編集";
-  document.getElementById("answerInput").value = selected.answer;
-  document.getElementById("imageInput").value = "";
+const select=document.getElementById("editNumber");
+for(let i=1;i<=TOTAL;i++){
+  const option=document.createElement("option");
+  option.value=i-1;
+  option.textContent="問題 "+i;
+  select.appendChild(option);
+}
+
+function openEditor(){
   document.getElementById("modal").classList.add("show");
+  loadEditor();
 }
 
-function closeModal() {
+function closeEditor(){
   document.getElementById("modal").classList.remove("show");
 }
 
-async function saveItem() {
-  const answer = document.getElementById("answerInput").value.trim();
-  const file = document.getElementById("imageInput").files[0];
+function loadEditor(){
+  const i=Number(select.value);
+  document.getElementById("editTitle").textContent="問題 "+(i+1)+" を編集";
+  document.getElementById("editAnswer").value=questions[i].answer;
+  document.getElementById("editImage").value="";
+}
 
-  items[editing].answer = answer;
+function saveEditor(){
+  const i=Number(select.value);
+  const answer=document.getElementById("editAnswer").value.trim();
+  const file=document.getElementById("editImage").files[0];
 
-  if(file) {
-    if(!file.type.startsWith("image/")) {
-      alert("画像ファイルを選んでください");
+  if(answer) questions[i].answer=answer;
+
+  if(file){
+    if(file.size>5*1024*1024){
+      alert("画像は5MB以下にしてください。");
       return;
     }
-    if(file.size > 5*1024*1024) {
-      alert("画像は5MB以下にしてください");
-      return;
-    }
 
-    const resized = await resizeImage(file);
-    items[editing].image = resized;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement("canvas");
+        const scale=Math.min(600/img.width,600/img.height,1);
+        canvas.width=img.width*scale;
+        canvas.height=img.height*scale;
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        questions[i].image=canvas.toDataURL("image/jpeg",0.8);
+        finishSave();
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  }else{
+    finishSave();
   }
+}
 
-  persist();
-  closeModal();
+function finishSave(){
+  saveData();
+  render();
+  closeEditor();
+}
+
+function resetQuiz(){
+  if(!confirm("すべての回答状態をリセットしますか？"))return;
+  questions.forEach(q=>q.revealed=false);
+  saveData();
   render();
 }
 
-function resizeImage(file) {
-  return new Promise((resolve,reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const max = 600;
-      const scale = Math.min(1,max/Math.max(img.width,img.height));
-      canvas.width = img.width*scale;
-      canvas.height = img.height*scale;
-      canvas.getContext("2d").drawImage(
-        img,0,0,canvas.width,canvas.height
-      );
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg",0.8));
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("画像を読み込めませんでした"));
-    };
-
-    img.src = url;
-  });
-}
-
-function resetQuiz() {
-  if(!confirm("回答状態をすべてリセットしますか？")) return;
-  items.forEach(item => item.revealed = false);
-  persist();
-  render();
-}
-
-load();
 render();
 </script>
 </body>
